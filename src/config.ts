@@ -1,9 +1,8 @@
 // Links que tenés que completar antes de publicar.
 export const LINKS = {
-  // Dirección de la demo del sistema (por ejemplo https://app.mitallercito.com/registro)
-  demo: "#probalo",
-  // Tu perfil de Instagram
-  instagram: "https://www.instagram.com/",
+  // El sistema real: para crear la cuenta del taller después de probar la demo.
+  sistema: "https://mitallercito.vercel.app/?utm_source=landing&utm_medium=web",
+  instagram: "https://www.instagram.com/mitallercito.ar/",
 };
 
 // IMPORTANTE: estos testimonios son de EJEMPLO, para ver cómo queda el diseño.

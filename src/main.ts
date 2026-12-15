@@ -9,6 +9,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { createScene, view, world, HOTSPOTS } from "./scene";
 import { LINKS, TESTIMONIOS, TESTIMONIOS_DE_EJEMPLO } from "./config";
+import { initDemo, openDemo } from "./demo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,7 +18,16 @@ const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = docum
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = () => window.innerWidth <= 820;
 
-for (const a of $$<HTMLAnchorElement>("[data-link]")) a.href = LINKS[a.dataset.link as keyof typeof LINKS];
+initDemo();
+for (const a of $$<HTMLAnchorElement>("[data-link]")) {
+  if (a.dataset.link === "demo") {
+    a.href = "#demo";
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDemo();
+    });
+  } else a.href = LINKS[a.dataset.link as keyof typeof LINKS];
+}
 
 // ---------- Testimonios ----------
 $("[data-voices]").innerHTML = TESTIMONIOS.map(
@@ -339,3 +349,4 @@ Promise.all([document.fonts.ready, new Promise((r) => setTimeout(r, 900))]).then
   ScrollTrigger.refresh();
 });
 window.addEventListener("resize", () => phoneFor(chapter));
+if (location.hash === "#demo") setTimeout(openDemo, 1600);
