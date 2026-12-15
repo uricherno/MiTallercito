@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0e15" />
+    <title>Mi Tallercito · Un día en el taller</title>
+    <meta name="description" content="Recorré un taller mecánico en 3D y mirá cómo Mi Tallercito ordena cada auto, del turno a la entrega." />
+    <meta property="og:title" content="Mi Tallercito · Un día en el taller" />
+    <meta property="og:description" content="Recorré un taller en 3D y mirá cómo se trabaja sin cuaderno." />
+  </head>
+  <body>
+    <div class="loader" data-loader>
+      <div class="loader__inner">
+        <span class="loader__brand">Mi Tallercito</span>
+        <span class="loader__label">Encendiendo el taller</span>
+        <div class="loader__bar"><i data-loader-bar></i></div>
+      </div>
+    </div>
+
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="shade" data-shade aria-hidden="true"></div>
+
+    <header class="nav">
+      <a class="nav__brand" href="#inicio" aria-label="Mi Tallercito, inicio">
+        <span class="nav__mark"><i class="ph ph-wrench"></i></span>
+        Mi Tallercito
+      </a>
+      <nav class="nav__links" aria-label="Secciones">
+        <a href="#historia">La historia</a>
+        <a href="#taller">El taller</a>
+        <a href="#sistema">El sistema</a>
+        <a href="#opiniones">Opiniones</a>
+      </nav>
+      <a class="btn btn--small" data-link="demo" href="#">Probar la demo</a>
+    </header>
+
+    <!-- Puntos del inicio -->
+    <div class="hotspots" data-hotspots></div>
+    <div class="popover" data-popover role="dialog" aria-modal="false" hidden>
+      <button class="popover__close" data-popover-close aria-label="Cerrar"><i class="ph ph-x"></i></button>
+      <h3 data-popover-title></h3>
+      <p data-popover-text></p>
+      <button class="popover__go" data-popover-go>Verlo en la historia <i class="ph ph-arrow-right"></i></button>
+    </div>
+
+    <!-- Pantallas del sistema que flotan sobre el taller. Se ubican sobre un punto de la escena 3D. -->
+    <div class="cards" data-cards>
+      <article class="card" data-anchor="desk" data-ch="0" data-explore data-explore-anchor="door">
+        <header class="card__head"><i class="ph ph-calendar-check"></i> Agenda de hoy</header>
+        <ul class="card__list">
+          <li><b>8:00</b><span>Gol Trend · Service 130.000 km</span><em class="tag tag--on">Turno online</em></li>
+          <li><b>9:30</b><span>Corsa · Pastillas de freno</span></li>
+          <li><b>11:00</b><span>Hilux · Alineación</span><em class="tag tag--on">Turno online</em></li>
+        </ul>
+      </article>
+
+      <article class="card" data-anchor="car" data-ch="1">
+        <header class="card__head"><i class="ph ph-car-profile"></i> AC 482 KD · Gol Trend</header>
+        <ul class="card__list">
+          <li><span>Marcela Ríos</span><em class="tag">Cliente desde 2023</em></li>
+          <li><span>Último service</span><b>118.200 km</b></li>
+          <li><span>Visitas anteriores</span><b>4</b></li>
+        </ul>
+        <p class="card__foot">Todo el historial del auto, a un toque.</p>
+      </article>
+
+      <article class="card" data-anchor="car" data-ch="2">
+        <header class="card__head"><i class="ph ph-clipboard-text"></i> Orden 0142</header>
+        <ul class="card__list card__checks">
+          <li><i class="ph-fill ph-check-circle"></i><span>Kilometraje: 128.430</span></li>
+          <li><i class="ph-fill ph-check-circle"></i><span>Combustible: medio tanque</span></li>
+          <li><i class="ph-fill ph-check-circle"></i><span>4 fotos del estado</span></li>
+          <li><i class="ph-fill ph-check-circle"></i><span>Link de seguimiento enviado</span></li>
+        </ul>
+      </article>
+
+      <article class="card" data-anchor="lift" data-ch="3" data-explore data-explore-anchor="car">
+        <header class="card__head"><i class="ph ph-receipt"></i> Presupuesto</header>
+        <ul class="card__list">
+          <li><span>Bomba de agua</span><b>$ 62.400</b></li>
+          <li><span>Kit de distribución</span><b>$ 48.900</b></li>
+          <li><span>Mano de obra</span><b>$ 55.000</b></li>
+          <li class="card__total"><span>Total</span><b>$ 166.300</b></li>
+        </ul>
+        <p class="card__foot"><i class="ph ph-list-magnifying-glass"></i> Precios tomados de tu lista</p>
+      </article>
+
+      <article class="card" data-anchor="lift" data-ch="4">
+        <header class="card__head"><i class="ph ph-whatsapp-logo"></i> Aviso al cliente</header>
+        <div class="wa">Hola Marcela, ya revisamos tu Gol. Te dejamos el presupuesto con fotos acá: <u>mitallercito.app/s/0142</u></div>
+        <p class="card__foot" data-wa-status>Esperando respuesta</p>
+      </article>
+
+      <article class="card" data-anchor="shelves" data-ch="5" data-explore>
+        <header class="card__head"><i class="ph ph-package"></i> Stock de repuestos</header>
+        <ul class="card__list">
+          <li><span>Bomba de agua</span><b>2</b></li>
+          <li><span>Kit de distribución</span><b class="warn">0</b><em class="tag tag--warn">Pedir</em></li>
+          <li><span>Filtro de aceite</span><b class="warn">2</b><em class="tag tag--warn">Quedan pocos</em></li>
+        </ul>
+      </article>
+
+      <article class="card" data-anchor="desk" data-ch="6">
+        <header class="card__head"><i class="ph ph-cash-register"></i> Cobro · Orden 0142</header>
+        <ul class="card__list">
+          <li><span>Seña por transferencia</span><b>$ 50.000</b></li>
+          <li><span>Pago en efectivo</span><b>$ 116.300</b></li>
+          <li class="card__total"><span>Saldo</span><b class="ok">$ 0</b></li>
+        </ul>
+        <p class="card__foot"><i class="ph ph-file-pdf"></i> Comprobante listo para mandar</p>
+      </article>
+
+      <article class="card" data-anchor="car" data-ch="7">
+        <header class="card__head"><i class="ph ph-bell-ringing"></i> Próximo service</header>
+        <ul class="card__list">
+          <li><span>Por fecha</span><b>Junio 2027</b></li>
+          <li><span>Por kilometraje</span><b>138.430 km</b></li>
+        </ul>
+        <p class="card__foot">Te avisamos cuándo escribirle a Marcela.</p>
+      </article>
+
+      <article class="card" data-anchor="tools" data-explore>
+        <header class="card__head"><i class="ph ph-users-three"></i> Tu equipo</header>
+        <ul class="card__list">
+          <li><span>Jorge</span><em class="tag">Dueño</em></li>
+          <li><span>Caro</span><em class="tag">Recepción</em></li>
+          <li><span>Nico</span><em class="tag">Mecánico</em></li>
+        </ul>
+      </article>
+
+      <!-- Modo "sin Mi Tallercito" -->
+      <div class="bubble" data-anchor="desk"><i class="ph-fill ph-phone-call"></i> ¿Ya está mi auto?</div>
+      <div class="bubble" data-anchor="lift"><i class="ph-fill ph-question"></i> ¿Cuánto le había pasado de presupuesto?</div>
+      <div class="bubble" data-anchor="shelves"><i class="ph-fill ph-warning"></i> No queda ningún kit de distribución</div>
+      <div class="bubble" data-anchor="door"><i class="ph-fill ph-calendar-x"></i> Dos autos para las 8 de la mañana</div>
+      <div class="bubble" data-anchor="tools"><i class="ph-fill ph-notebook"></i> ¿En qué hoja del cuaderno lo anoté?</div>
+    </div>
+
+    <ol class="rail" data-rail aria-label="Momentos del día">
+      <li><button data-go="0">Turno</button></li>
+      <li><button data-go="1">Llega</button></li>
+      <li><button data-go="2">Recepción</button></li>
+      <li><button data-go="3">Diagnóstico</button></li>
+      <li><button data-go="4">Aprobación</button></li>
+      <li><button data-go="5">Repuestos</button></li>
+      <li><button data-go="6">Cobro</button></li>
+      <li><button data-go="7">Entrega</button></li>
+    </ol>
+
+    <!-- Lo que ve el cliente en su celular. Es interactivo. -->
+    <aside class="phone" data-phone aria-label="Lo que ve tu cliente en el celular">
+      <div class="phone__frame">
+        <div class="phone__notch"></div>
+        <div class="phone__screen">
+          <div class="phone__head">
+            <span class="phone__shop"><i class="ph-fill ph-wrench"></i> Taller San Martín</span>
+            <strong>Gol Trend · AC 482 KD</strong>
+          </div>
+          <ol class="steps" data-steps>
+            <li>Recibido</li>
+            <li>En diagnóstico</li>
+            <li>Presupuesto enviado</li>
+            <li>Aprobado</li>
+            <li>En reparación</li>
+            <li>Listo para retirar</li>
+          </ol>
+          <div class="quote" data-quote>
+            <div class="quote__row"><span>Bomba de agua</span><span>$ 62.400</span></div>
+            <div class="quote__row"><span>Kit de distribución</span><span>$ 48.900</span></div>
+            <div class="quote__row"><span>Mano de obra</span><span>$ 55.000</span></div>
+            <div class="quote__row quote__total"><span>Total</span><span>$ 166.300</span></div>
+            <small>Precios de ejemplo</small>
+            <button class="btn btn--block" data-accept>Aceptar presupuesto</button>
+          </div>
+          <div class="phone__ok" data-ok hidden><i class="ph-fill ph-check-circle"></i> El taller ya está trabajando en tu auto</div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="story">
+      <section class="hero" id="inicio">
+        <div class="hero__copy">
+          <h1 class="split">Tu taller,<br />sin cuaderno.</h1>
+          <p class="hero__sub">Recorré un taller por dentro y mirá cómo Mi Tallercito ordena cada auto, del turno a la entrega.</p>
+          <div class="hero__ctas">
+            <a class="btn" href="#historia">Empezar el recorrido <i class="ph ph-arrow-down"></i></a>
+            <a class="btn btn--ghost" data-link="demo" href="#">Probar la demo</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter" id="historia" data-chapter="0">
+        <article class="panel">
+          <p class="panel__time">7:30</p>
+          <h2 class="split">El día arranca con la agenda armada.</h2>
+          <p>Anoche, el cliente sacó turno desde el celular. Hoy ya sabés quién viene, a qué hora y para qué.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="1">
+        <article class="panel">
+          <p class="panel__time">8:02</p>
+          <h2 class="split">Llega el primer auto.</h2>
+          <p>Ponés la patente y aparece todo: el cliente, el auto y cada trabajo que le hiciste antes.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="2">
+        <article class="panel">
+          <p class="panel__time">8:10</p>
+          <h2 class="split">La orden se abre antes de que se baje.</h2>
+          <p>Kilometraje, combustible y fotos del estado. El cliente recibe un link para seguir su auto sin llamarte.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="3">
+        <article class="panel">
+          <p class="panel__time">10:35</p>
+          <h2 class="split">Arriba del elevador aparece la falla.</h2>
+          <p>Elegís repuestos y mano de obra de tu lista de precios. El presupuesto se arma solo y sale en PDF.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="4">
+        <article class="panel">
+          <p class="panel__time">10:41</p>
+          <h2 class="split">El cliente acepta desde el celular.</h2>
+          <p>Le llega por WhatsApp, con fotos y precio. Probalo vos: tocá <strong>Aceptar presupuesto</strong> y mirá el taller.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="5">
+        <article class="panel">
+          <p class="panel__time">14:20</p>
+          <h2 class="split">Los repuestos, contados.</h2>
+          <p>Cada pieza que usás se descuenta del stock. La app te avisa antes de quedarte sin nada.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="6">
+        <article class="panel">
+          <p class="panel__time">17:50</p>
+          <h2 class="split">Cobrás sin hacer cuentas.</h2>
+          <p>Seña, pagos parciales y saldo en un solo lugar. Sabés quién te pagó y quién te debe.</p>
+        </article>
+      </section>
+
+      <section class="chapter" data-chapter="7">
+        <article class="panel">
+          <p class="panel__time">18:05</p>
+          <h2 class="split">Entregado, y ya vuelve.</h2>
+          <p>Le avisás que está listo y la app agenda el próximo service. En seis meses te recuerda escribirle.</p>
+        </article>
+      </section>
+
+      <section class="explore" id="taller">
+        <div class="explore__copy">
+          <h2 class="split">El mismo taller, dos formas de trabajar.</h2>
+          <p>Mirá cómo es un día con cuaderno y cómo es con Mi Tallercito.</p>
+          <div class="toggle" role="group" aria-label="Forma de trabajar">
+            <button class="toggle__opt" data-mode="sin" aria-pressed="true">Con cuaderno</button>
+            <button class="toggle__opt" data-mode="con" aria-pressed="false">Con Mi Tallercito</button>
+          </div>
+          <p class="explore__hint" data-hint>Tocá <b>Con Mi Tallercito</b> para ordenar el taller. Arrastrá para girarlo.</p>
+        </div>
+      </section>
+
+      <section class="system" id="sistema">
+        <div class="system__copy">
+          <h2 class="split">Así se ve por dentro.</h2>
+          <p>Lo que usa tu equipo todos los días, en la compu del mostrador o en el celular. Tocá cada sección.</p>
+        </div>
+        <div class="app" data-app>
+          <div class="app__bar"><span></span><span></span><span></span><em>Mi Tallercito</em></div>
+          <div class="app__body">
+            <nav class="app__nav" aria-label="Secciones del sistema">
+              <button class="is-now" data-tab="inicio"><i class="ph ph-house"></i> Hoy</button>
+              <button data-tab="ordenes"><i class="ph ph-clipboard-text"></i> Órdenes</button>
+              <button data-tab="turnos"><i class="ph ph-calendar"></i> Turnos</button>
+              <button data-tab="clientes"><i class="ph ph-address-book"></i> Clientes</button>
+              <button data-tab="stock"><i class="ph ph-package"></i> Stock</button>
+              <button data-tab="cobros"><i class="ph ph-wallet"></i> Cobros</button>
+            </nav>
+            <div class="app__main">
+              <div class="app__pane is-now" data-pane="inicio">
+                <h3>Buenos días, Jorge</h3>
+                <div class="kpis">
+                  <div><small>Autos en el taller</small><b>6</b></div>
+                  <div><small>Listos para entregar</small><b>2</b></div>
+                  <div><small>Por cobrar</small><b>$ 238.500</b></div>
+                </div>
+                <ul class="rows">
+                  <li><span>Presupuesto aprobado</span><span>Gol Trend · AC 482 KD</span><em class="tag tag--on">Recién</em></li>
+                  <li><span>Turno online nuevo</span><span>Hilux · mañana 11:00</span></li>
+                  <li><span>Toca service</span><span>Fiesta · 3 clientes más</span><em class="tag">Escribirles</em></li>
+                </ul>
+              </div>
+              <div class="app__pane" data-pane="ordenes">
+                <h3>Órdenes de trabajo</h3>
+                <ul class="rows">
+                  <li><span>0142 · Gol Trend</span><span>Bomba de agua</span><em class="tag tag--on">En reparación</em></li>
+                  <li><span>0141 · Corsa</span><span>Frenos delanteros</span><em class="tag">Esperando aprobación</em></li>
+                  <li><span>0140 · Partner</span><span>Embrague</span><em class="tag tag--ok">Listo</em></li>
+                  <li><span>0139 · 208</span><span>Service 60.000 km</span><em class="tag tag--ok">Entregado</em></li>
+                </ul>
+              </div>
+              <div class="app__pane" data-pane="turnos">
+                <h3>Turnos de la semana</h3>
+                <div class="week">
+                  <div><small>Lun</small><i></i><i></i><i class="on"></i></div>
+                  <div><small>Mar</small><i class="on"></i><i></i></div>
+                  <div><small>Mié</small><i></i><i class="on"></i><i class="on"></i><i></i></div>
+                  <div><small>Jue</small><i class="on"></i></div>
+                  <div><small>Vie</small><i></i><i></i><i class="on"></i></div>
+                </div>
+                <p class="app__note">Los naranjas los sacaron los clientes solos, desde tu página de turnos.</p>
+              </div>
+              <div class="app__pane" data-pane="clientes">
+                <h3>Clientes</h3>
+                <ul class="rows">
+                  <li><span>Marcela Ríos</span><span>Gol Trend · 5 visitas</span><em class="tag tag--on">Al día</em></li>
+                  <li><span>Héctor Gómez</span><span>Hilux · 2 visitas</span><em class="tag">Toca service</em></li>
+                  <li><span>Lucía Ferreyra</span><span>Fiesta · 1 visita</span><em class="tag tag--warn">Debe $ 40.000</em></li>
+                </ul>
+              </div>
+              <div class="app__pane" data-pane="stock">
+                <h3>Lista de precios y stock</h3>
+                <ul class="rows">
+                  <li><span>Filtro de aceite</span><span>$ 9.800</span><em class="tag tag--warn">Quedan 2</em></li>
+                  <li><span>Pastillas de freno</span><span>$ 38.500</span><em class="tag">12 en stock</em></li>
+                  <li><span>Kit de distribución</span><span>$ 48.900</span><em class="tag tag--warn">Pedir</em></li>
+                </ul>
+                <p class="app__note"><i class="ph ph-microsoft-excel-logo"></i> Subís tu Excel de precios y listo.</p>
+              </div>
+              <div class="app__pane" data-pane="cobros">
+                <h3>Cobros y saldos</h3>
+                <div class="kpis">
+                  <div><small>Cobrado hoy</small><b>$ 312.700</b></div>
+                  <div><small>Señas</small><b>$ 90.000</b></div>
+                  <div><small>Te deben</small><b>$ 238.500</b></div>
+                </div>
+                <ul class="rows">
+                  <li><span>Lucía Ferreyra</span><span>Orden 0137</span><em class="tag tag--warn">$ 40.000</em></li>
+                  <li><span>Taller de chapa (tercero)</span><span>Orden 0133</span><em class="tag tag--warn">$ 198.500</em></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="voices" id="opiniones">
+        <div class="voices__copy">
+          <h2 class="split">Lo que dicen los talleres.</h2>
+          <p class="voices__sample" data-sample-note hidden>Testimonios de ejemplo. Se reemplazan por los reales en <code>src/config.ts</code>.</p>
+        </div>
+        <div class="voices__grid" data-voices></div>
+      </section>
+
+      <section class="final" id="probalo">
+        <div class="final__copy">
+          <h2 class="split">¿Cuántas veces hoy te preguntaron si el auto estaba listo?</h2>
+          <p>Probá Mi Tallercito con datos de ejemplo. No hace falta tarjeta ni instalar nada.</p>
+          <div class="hero__ctas">
+            <a class="btn" data-link="demo" href="#">Probar la demo <i class="ph ph-arrow-up-right"></i></a>
+            <a class="btn btn--ghost" data-link="instagram" href="#" target="_blank" rel="noopener"><i class="ph ph-instagram-logo"></i> Seguinos</a>
+          </div>
+        </div>
+        <footer class="foot">
+          <span>Mi Tallercito</span>
+          <span>Hecho para talleres de barrio</span>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
