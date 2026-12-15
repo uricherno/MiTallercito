@@ -249,7 +249,7 @@ export function initDemo() {
           <div class="demo__final" data-final hidden>
             <p>Esto es una parte. En el sistema tenés fotos, cobros, turnos online, stock y recordatorios.</p>
             <div class="demo__ctas">
-              <a class="btn" href="${LINKS.sistema}" target="_blank" rel="noopener">Usarlo en mi taller <i class="ph ph-arrow-up-right"></i></a>
+              <a class="btn" href="${LINKS.instagram}" target="_blank" rel="noopener">Quiero usarlo <i class="ph ph-instagram-logo"></i></a>
               <button class="btn btn--ghost btn--light" data-again><i class="ph ph-arrow-counter-clockwise"></i> Crear otra</button>
             </div>
           </div>

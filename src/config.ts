@@ -1,7 +1,6 @@
 // Links que tenés que completar antes de publicar.
 export const LINKS = {
   // El sistema real: para crear la cuenta del taller después de probar la demo.
-  sistema: "https://mitallercito.vercel.app/?utm_source=landing&utm_medium=web",
   instagram: "https://www.instagram.com/mitallercito.ar/",
 };
 
