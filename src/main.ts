@@ -17,6 +17,11 @@ const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = docume
 const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => Array.from(root.querySelectorAll(s)) as T[];
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = () => window.innerWidth <= 820;
+// El diseño de celular y el de compu usan cámaras y guiones distintos:
+// si se cruza el corte (por ejemplo al girar una tablet), se recarga.
+const MOBILE = isMobile();
+window.matchMedia("(max-width: 820px)").addEventListener("change", () => location.reload());
+document.documentElement.classList.toggle("is-mobile", MOBILE);
 
 initDemo();
 for (const a of $$<HTMLAnchorElement>("[data-link]")) {
@@ -74,6 +79,7 @@ function reveal(root: Element) {
 
 // ---------- Escena ----------
 const scene = createScene($<HTMLCanvasElement>("#scene"));
+if (MOBILE) Object.assign(view, { tx: -1.2, ty: 0.6, tz: 0.6, zoom: 1.0, fy: 0.36 });
 const ui = { hot: 1 };
 
 window.addEventListener("pointermove", (e) => {
@@ -159,6 +165,8 @@ let mode: "sin" | "con" = "sin";
 
 function cardVisible(c: HTMLElement) {
   if (exploring) return mode === "con" && c.hasAttribute("data-explore");
+  // En celular, el momento de aprobar lo cuenta el teléfono del cliente.
+  if (MOBILE && chapter === 4) return false;
   return c.dataset.ch !== undefined && Number(c.dataset.ch) === chapter;
 }
 function refreshOverlays() {
@@ -169,6 +177,14 @@ function refreshOverlays() {
 function place(el: HTMLElement, anchor: string, gap: number) {
   const p = scene.project(ANCHORS[anchor]());
   const w = el.offsetWidth, h = el.offsetHeight;
+  // Celular: la pantalla del sistema va arriba, centrada y grande, con una línea hasta su lugar.
+  if (MOBILE && !exploring && el.classList.contains("card")) {
+    const x = (window.innerWidth - w) / 2, y = 66;
+    el.style.transform = `translate(${x}px, ${y}px)`;
+    el.style.setProperty("--tail", `${Math.min(w - 16, Math.max(16, p.x - x))}px`);
+    el.style.setProperty("--tailH", `${Math.max(0, p.y - (y + h) - 6)}px`);
+    return;
+  }
   const x = Math.min(window.innerWidth - w - 12, Math.max(12, p.x - w / 2));
   const y = Math.min(window.innerHeight - h - 12, Math.max(80, p.y - h - gap));
   el.style.transform = `translate(${x}px, ${y}px)`;
@@ -186,7 +202,15 @@ gsap.ticker.add(() => {
   for (const c of cards) {
     if (c.classList.contains("is-on")) place(c, (exploring && c.dataset.exploreAnchor) || c.dataset.anchor!, 30);
   }
-  for (const b of bubbles) if (b.classList.contains("is-on")) place(b, b.dataset.anchor!, 16);
+  // En celular las preguntas del cuaderno se apilan como notificaciones, sin taparse.
+  let by = 66;
+  for (const b of bubbles) {
+    if (!b.classList.contains("is-on")) continue;
+    if (MOBILE) {
+      b.style.transform = `translate(${(window.innerWidth - b.offsetWidth) / 2}px, ${by}px)`;
+      by += b.offsetHeight + 6;
+    } else place(b, b.dataset.anchor!, 16);
+  }
 });
 
 // ---------- Con cuaderno / con Mi Tallercito ----------
@@ -284,7 +308,22 @@ for (const id of ["#inicio", "#taller", "#sistema", "#opiniones", "#probalo"]) {
 // Cada unidad de tiempo es una sección de alto completo.
 const tl = gsap.timeline({ defaults: { ease: "power1.inOut" } });
 const W = (vars: gsap.TweenVars, at: number, d = 1) => tl.to(world, { ...vars, duration: d }, at);
-const V = (vars: gsap.TweenVars, at: number, d = 1) => tl.to(view, { ...vars, duration: d }, at);
+// En celular la cámara mira al protagonista de cada momento, centrado arriba,
+// porque el texto va abajo y no al costado.
+const MV: Record<number, gsap.TweenVars> = {
+  0: { tx: -6, ty: 1, tz: 2.4, zoom: 1.35, yaw: 0.95, pitch: 0.58 },
+  1: { tx: -6.4, ty: 1, tz: 0.4, zoom: 1.35, yaw: 1.05, pitch: 0.55 },
+  2: { tx: -1, ty: 0.8, tz: 1.2, zoom: 1.25, yaw: 0.75, pitch: 0.58 },
+  3: { tx: 1.2, ty: 2.2, tz: 0.4, zoom: 1.45, yaw: 0.62, pitch: 0.5 },
+  4: { tx: 1, ty: 2.2, tz: 0.2, zoom: 1.2, yaw: 0.9, pitch: 0.58 },
+  5: { tx: 5.4, ty: 1.6, tz: -5, zoom: 1.55, yaw: 0.5, pitch: 0.5 },
+  6: { tx: -4.8, ty: 1.1, tz: 3.2, zoom: 1.5, yaw: 0.8, pitch: 0.55 },
+  7: { tx: 1, ty: 0.9, tz: 0, zoom: 1.6, yaw: 1.35, pitch: 0.42 },
+  8: { tx: 0, ty: 0.6, tz: 0, zoom: 0.98, yaw: Math.PI / 4, pitch: 0.62 },
+  10: { tx: 0, ty: 0.6, tz: 0, zoom: 0.9, yaw: 1.6, pitch: 0.75 },
+  11: { tx: -3.5, ty: 0.8, tz: 1, zoom: 1.0, yaw: 0.95, pitch: 0.58 },
+};
+const V = (vars: gsap.TweenVars, at: number, d = 1) => tl.to(view, { ...vars, ...(MOBILE ? MV[at] : null), duration: d }, at);
 
 // 7:30 agenda
 V({ tx: -6.6, ty: 1.4, tz: 4.4, zoom: 1.4, yaw: 0.95, pitch: 0.58 }, 0);

@@ -5,7 +5,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 // Estado que anima GSAP desde main.ts. La escena solo lo lee en cada frame.
-export const view = { tx: -3.2, ty: 0.2, tz: 1.2, zoom: 0.92, yaw: Math.PI / 4, pitch: 0.6 };
+// fy: a qué altura de la pantalla queda el punto que mira la cámara (0 arriba, 1 abajo).
+export const view = { tx: -3.2, ty: 0.2, tz: 1.2, zoom: 0.92, yaw: Math.PI / 4, pitch: 0.6, fy: 0.5 };
 export const world = {
   carX: -8.4,
   carIntro: 0,
@@ -556,12 +557,13 @@ export function createScene(canvas: HTMLCanvasElement) {
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
     dragYaw += (dragTarget - dragYaw) * 0.08;
     const aspect = window.innerWidth / window.innerHeight;
-    const base = aspect < 1 ? 10.5 / aspect : 14;
+    // En celular el ancho visible manda: el taller entra a lo ancho de la pantalla.
+    const base = aspect < 1 ? 19 / aspect : 14;
     const fh = base / view.zoom;
     camera.left = (-fh * aspect) / 2;
     camera.right = (fh * aspect) / 2;
-    camera.top = fh / 2;
-    camera.bottom = -fh / 2;
+    camera.top = fh * view.fy;
+    camera.bottom = -fh * (1 - view.fy);
     const yaw = view.yaw + dragYaw + pointer.sx * 0.05;
     const pitch = view.pitch - pointer.sy * 0.03;
     target.set(view.tx, view.ty, view.tz);
